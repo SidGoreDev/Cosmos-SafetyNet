@@ -1,0 +1,28 @@
+```json
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A forklift moves toward a pedestrian in a narrow aisle, prompting the pedestrian to step back to avoid collision. The forklift's trajectory and the pedestrian's evasive action indicate a high‑risk near‑miss due to insufficient clearance and potential blind spots. Immediate corrective actions are required to ensure safe navigation in shared workspaces.",
+  "events": [
+    {
+      "start": "00:00.10",
+      "end": "00:07.00",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": ["forklift", "pedestrian_1"],
+      "what_happened": "The forklift advances along the aisle while the pedestrian walks nearby, requiring them to adjust their position to avoid a collision. The pedestrian steps backward to create distance from the approaching forklift, indicating a close encounter with minimal reaction time available.",
+      "why_it_was_risky": "The proximity of the forklift and pedestrian creates a dangerous situation where a collision could occur, especially given the limited space and the pedestrian's need to react quickly to avoid impact. This highlights the risk of operating heavy machinery in areas where pedestrians are present without adequate safeguards.",
+      "recommended_action": "Implement clear signage and barriers to separate pedestrian pathways from forklift routes. Train operators and workers on safe practices for sharing spaces, including maintaining a safe distance and using audible warnings when moving near people."
+    },
+    {
+      "start": "00:00.10",
+      "end": "00:07.00",
+      "hazard_type": "blind_spot",
+      "severity": "medium",
+      "actors": ["forklift", "pedestrian_1"],
+      "what_happened": "The forklift operator may not have been able to see the pedestrian due to obstructions like shelving or the forklift's own mast, leading to a reliance on the pedestrian's awareness to avoid danger. The pedestrian's evasive action compensates for the operator's potential blind spot.",
+      "why_it_was_risky": "Blind spots increase the likelihood of accidents because operators cannot visually confirm the presence of pedestrians or obstacles. In this case, the pedestrian had to rely on quick reflexes to avoid harm, which is an unacceptable burden and indicates a failure in safety protocols.",
+      "recommended_action": "Install rearview cameras or backup sensors on forklifts to enhance visibility. Conduct regular audits to identify and eliminate blind spots caused by environmental factors such as shelving or equipment design."
+    }
+  ]
+}
+```

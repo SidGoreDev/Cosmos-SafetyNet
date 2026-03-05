@@ -1,0 +1,32 @@
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A pedestrian is positioned near the forklift's path while performing tasks, creating a high-risk scenario for a collision or injury. The forklift operator proceeds forward without ensuring sufficient clearance, and the pedestrian's proximity increases vulnerability to sudden movements. Immediate corrective action is required to separate the pedestrian from the forklift’s operational zone.",
+  "events": [
+    {
+      "start": "00:00.20",
+      "end": "00:11.10",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": [
+        "forklift",
+        "worker"
+      ],
+      "what_happened": "The forklift moves forward toward the worker, who is initially near the shelf. The worker bends down and later moves away, remaining within the forklift’s operational envelope. The forklift continues advancing without stopping, maintaining close proximity to the worker’s path.",
+      "why_it_was_risky": "The worker remains in the forklift’s operational area, increasing the risk of collision due to limited reaction time if either party makes sudden movements. The lack of communication between the forklift operator and the worker exacerbates the danger, as neither party acknowledges the other’s presence effectively.",
+      "recommended_action": "The forklift operator should immediately stop and ensure the pedestrian has moved to a safe distance before proceeding. Workers should avoid entering the forklift’s operational zone until the vehicle has cleared the area completely."
+    },
+    {
+      "start": "00:00.20",
+      "end": "00:11.10",
+      "hazard_type": "right_of_way",
+      "severity": "medium",
+      "actors": [
+        "forklift",
+        "worker"
+      ],
+      "what_happened": "The forklift operator fails to yield to the worker’s presence, continuing forward despite the pedestrian’s activity nearby. The worker does not visibly signal or retreat further from the forklift’s trajectory.",
+      "why_it_was_risky": "The forklift operator’s failure to recognize the worker’s right-of-way creates an unsafe situation where both parties could collide. Without proper acknowledgment or yielding, the risk of injury significantly increases due to the unpredictable nature of human movement in shared spaces.",
+      "recommended_action": "The forklift operator must establish clear communication with the worker, confirming that the pedestrian has safely relocated before resuming operation. Future instances require adherence to right-of-way protocols to prevent similar risks."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "start": "00:10.30",
+    "end": "00:10.30",
+    "caption": "The forklift operator loses control of the box, causing it to tilt and fall toward the pedestrian nearby. This is a critical safety hazard as the falling object poses a direct threat of injury to the pedestrian and potential damage to the warehouse environment, with no protective barriers in place to mitigate the impact.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Immediately stop the forklift, secure the falling object, and ensure the pedestrian is safely evacuated from the area. Conduct a post‑incident inspection to reinforce operator training on load stability and emergency response protocols."
+  },
+  {
+    "start": "00:00.20",
+    "end": "00:13.90",
+    "caption": "The pedestrian remains in close proximity to the forklift's operational path, moving into the forklift's blind spot as it maneuvers. This is a safety violation, as pedestrians should be restricted from entering the forklift's operational zone to prevent collisions or crush injuries, especially during heavy lifting operations.",
+    "event_type": "near_miss",
+    "severity": "medium",
+    "recommended_action": "Enforce a pedestrian exclusion zone around forklift operations and implement visual or auditory signals to alert workers when a forklift is active. Assign a spotter to guide the forklift if visibility is compromised."
+  }
+]

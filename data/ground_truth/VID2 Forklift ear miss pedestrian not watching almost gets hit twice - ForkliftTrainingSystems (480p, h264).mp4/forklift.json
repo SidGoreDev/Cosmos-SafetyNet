@@ -1,0 +1,27 @@
+{
+  "overall_risk": "CRITICAL",
+  "summary": "Repeated pedestrian-forklift conflicts occur in a congested area, producing two distinct near-miss moments within the same clip.",
+  "events": [
+    {
+      "start": "00:04.00",
+      "end": "00:06.00",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": ["forklift_1", "pedestrian_1"],
+      "what_happened": "A pedestrian walks across/through the active forklift travel line while the forklift is maneuvering nearby.",
+      "why_it_was_risky": "In tight aisles, forklifts have limited braking distance and pedestrians may not be seen until late; the conflict zone is small and reaction time is short.",
+      "recommended_action": "Implement right-of-way rules and physical separation, require horn use at intersections, and pause forklift travel when pedestrians enter the zone."
+    },
+    {
+      "start": "00:10.00",
+      "end": "00:13.00",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": ["forklift_1", "pedestrian_1"],
+      "what_happened": "A second close-proximity conflict occurs as the pedestrian remains near the forklift operating area while equipment continues to move.",
+      "why_it_was_risky": "Repeated exposure increases the chance of a slip, distraction, or unexpected forklift movement leading to impact/crush injury.",
+      "recommended_action": "Designate pedestrian-only paths and restrict access to operating zones; enforce stop-and-check behavior before forklift movement."
+    }
+  ]
+}
+

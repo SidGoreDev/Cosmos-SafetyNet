@@ -1,0 +1,10 @@
+[
+  {
+    "start": "00:00.20",
+    "end": "00:11.10",
+    "caption": "A person is seen standing very close to a forklift as it moves forward, creating a potential collision risk due to insufficient safe distance between the operator and the moving machinery. The person’s lack of visible reaction to the forklift’s motion further increases the danger, suggesting possible complacency or distraction in a hazardous area.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Enforce a strict pedestrian exclusion zone around operating forklifts and implement audible warnings to alert nearby individuals of approaching vehicles."
+  }
+]

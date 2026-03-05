@@ -1,0 +1,19 @@
+[
+  {
+    "start": "00:04.00",
+    "end": "00:06.00",
+    "caption": "Pedestrian and forklift conflict zone creates a near-miss.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Separate pedestrian walkways and require yielding/horn at intersections."
+  },
+  {
+    "start": "00:10.00",
+    "end": "00:13.00",
+    "caption": "Second near-miss as pedestrian remains in forklift operating area.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Restrict pedestrian access to active forklift zones and enforce stop-before-move procedures."
+  }
+]
+

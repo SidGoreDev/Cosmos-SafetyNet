@@ -1,0 +1,47 @@
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.venv/
+venv/
+
+data/*
+!data/videos/
+!data/videos/forklift safety/
+!data/videos/forklift safety/*.mp4
+outputs/
+!outputs/
+!outputs/forklift_vid1_5/
+!outputs/forklift_vid1_5/**
+
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+
+# Track ground truth JSON even though raw videos and `data/` are ignored.
+# Ground truth folders are named like "<video_filename>.mp4/", so we must
+# explicitly unignore those directories and their JSON files.
+!data/ground_truth/
+!data/ground_truth/**/
+!data/ground_truth/**/*.json
+!data/ground_truth/*.mp4/
+!data/ground_truth/*.mp4/**/
+!data/ground_truth/*.mp4/**/*.json
+!data/videos/forklift safety/*.mp4
+
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+*.log

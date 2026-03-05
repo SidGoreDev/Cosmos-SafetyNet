@@ -1,0 +1,37 @@
+<think>
+Okay, let's see. The video shows a forklift operator moving around an outdoor area with metal pipes. The operator is navigating carefully, making turns and reversing. The key points are the forklift's movements and the presence of pedestrians.
+
+First, the forklift is seen moving forward, turning left, and then reversing. The operator is attentive, but there are pedestrians nearby. The pedestrians are walking in the same area as the forklift, which is a shared space. The forklift is moving at a moderate speed, but the pedestrians are close by. The operator might not see them immediately because of the forklift's blind spots, especially when reversing or turning. The pedestrians are moving towards the forklift's path, which creates a risk of collision if the operator doesn't notice them in time. The video does not show a spotter or any signals from the forklift, so communication is unclear. The pedestrians are in the vicinity, and the forklift is moving through the same area, increasing the chance of a near miss. The operator needs to be extra cautious, slow down, and check surroundings before proceeding. The pedestrians should also stay clear of the forklift's path to avoid any accidents. The situation is risky because both parties are in the same space without clear separation. The main hazards here are the potential for the forklift to hit a pedestrian or the pedestrian to walk into the forklift's path. The operator's blind spots and the pedestrians' proximity make this a high-risk scenario. The lack of visible safety measures like spotters or warning signals exacerbates the danger. The operator should maintain low speed, use horns, and ensure pedestrians are aware of the forklift's movements. Pedestrians should avoid the area or wait until the forklift has passed. The overall risk is elevated due to the shared workspace and limited visibility.
+</think>
+
+```json
+{
+  "overall_risk": "CRITICAL",
+  "summary": "The forklift operator is moving through a shared workspace with pedestrians, creating a high risk of collision. The operator is navigating turns and reversing without visible spotters or communication, while pedestrians are walking closely in the same area. The forklift's blind spots and the pedestrians' proximity increase the likelihood of a near miss or accident. Immediate action is needed to ensure clear separation and communication between the operator and pedestrians.",
+  "events": [
+    {
+      "start": "00:00.70",
+      "end": "00:09.50",
+      "hazard_type": "blind_spot",
+      "severity": "high",
+      "actors": [
+        "forklift",
+        "forklift_operator"
+      ],
+      "what_happened": "The forklift operator is turning left and reversing without visible spotters, limiting their ability to see pedestrians nearby. The forklift's blind spots obstruct the operator's view of the surrounding area, especially during turns and reversals. The operator is moving at a moderate speed but lacks clear visibility of pedestrians entering the shared workspace. The forklift's movements create a risk of collision with pedestrians who are walking in the same area. The operator should slow down, use horns, and ensure pedestrians are aware of the forklift's path before proceeding. Pedestrians should stay clear of the forklift's path and wait until the operator has passed. The operator's blind spots and the pedestrians' proximity make this a high-risk scenario. The lack of visible safety measures like spotters or warning signals exacerbates the danger. The operator should maintain low speed, use horns, and ensure pedestrians are aware of the forklift's movements. Pedestrians should avoid the area or wait until the forklift has passed. The overall risk is elevated due to the shared workspace and limited visibility."
+    },
+    {
+      "start": "00:18.30",
+      "end": "00:36.00",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": [
+        "pedestrian_1",
+        "pedestrian_2",
+        "forklift_operator"
+      ],
+      "what_happened": "Pedestrians are walking in the same area as the forklift, creating a shared workspace. The pedestrians are moving towards the forklift's path, increasing the risk of collision. The forklift operator is not slowing down or signaling to the pedestrians, and there is no visible communication between them. The pedestrians are in close proximity to the forklift, which is moving through the shared space. The operator's blind spots and the pedestrians' proximity make this a high-risk scenario. The lack of visible safety measures like spotters or warning signals exacerbates the danger. The operator should maintain low speed, use horns, and ensure pedestrians are aware of the forklift's movements. Pedestrians should avoid the area or wait until the forklift has passed. The overall risk is elevated due to the shared workspace and limited visibility."
+    }
+  ]
+}
+```

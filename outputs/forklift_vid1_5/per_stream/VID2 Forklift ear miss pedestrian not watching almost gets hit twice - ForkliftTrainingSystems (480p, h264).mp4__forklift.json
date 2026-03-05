@@ -1,0 +1,20 @@
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A pedestrian enters the forklift's operational path while it is moving and lifting a large box, creating a high-risk near-miss. The forklift operator lacks clear visibility due to the box obstructing their view, and the pedestrian is too close to react in time if the forklift suddenly stops or shifts. Immediate separation between the pedestrian and the forklift is required to prevent a collision or tip-over incident.",
+  "events": [
+    {
+      "start": "00:00.20",
+      "end": "00:13.90",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": [
+        "forklift_1",
+        "forklift_2",
+        "pedestrian_1"
+      ],
+      "what_happened": "Forklift 1 is moving a large box while pedestrian 1 walks nearby in the same aisle. The pedestrian remains in the forklift's path as the forklift continues its operation, with no visible separation or communication between them. The forklift's load partially obstructs the operator's view, increasing the risk of collision if the pedestrian steps closer or the forklift changes direction abruptly.",
+      "why_it_was_risky": "The pedestrian's proximity to the moving forklift and obstructed operator visibility create a dangerous scenario where a sudden stop or shift in the forklift's path could result in a collision. The pedestrian has insufficient time to react due to the lack of clear separation and communication.",
+      "recommended_action": "The forklift operator should immediately stop and ensure the pedestrian is clear of the operational area. The pedestrian must stay out of the forklift's path until the forklift has safely completed its task. Clear signage or a designated walkway should be established to separate pedestrian and forklift traffic."
+    }
+  ]
+}

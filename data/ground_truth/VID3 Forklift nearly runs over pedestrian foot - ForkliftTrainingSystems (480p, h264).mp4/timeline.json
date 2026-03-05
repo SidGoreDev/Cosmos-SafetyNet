@@ -1,0 +1,11 @@
+[
+  {
+    "start": "00:04.50",
+    "end": "00:06.50",
+    "caption": "Forklift passes dangerously close to a pedestrian (near-miss).",
+    "event_type": "near_miss",
+    "severity": "critical",
+    "recommended_action": "Control pedestrian access to forklift aisles and require slow/stop behavior when visibility is limited."
+  }
+]
+

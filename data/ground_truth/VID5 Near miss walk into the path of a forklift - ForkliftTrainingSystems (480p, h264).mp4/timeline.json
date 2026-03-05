@@ -1,0 +1,11 @@
+[
+  {
+    "start": "00:04.00",
+    "end": "00:06.50",
+    "caption": "Pedestrian steps into forklift travel lane creating a near-miss.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Maintain pedestrian separation zones and require forklifts to slow/stop at crossings."
+  }
+]
+

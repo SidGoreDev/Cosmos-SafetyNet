@@ -1,0 +1,18 @@
+```json
+{
+  "overall_risk": "WARNING",
+  "summary": "The forklift operator is moving a stack of boxes while a pedestrian walks across the shared workspace. The pedestrian is in close proximity to the forklift's path, and their trajectory crosses the forklift's potential path, creating a pedestrian near-miss hazard. The risk is heightened by limited visibility due to the boxes and the warehouse layout. Immediate action is required to ensure the pedestrian stays clear of the forklift's operating envelope and that the operator remains vigilant for any nearby individuals.",
+  "events": [
+    {
+      "start": "00:00.20",
+      "end": "00:13.90",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": ["forklift", "pedestrian"],
+      "what_happened": "The forklift operator is moving a stack of boxes across the warehouse while a pedestrian walks in the background, crossing the same aisle. The pedestrian's path intersects with the forklift's potential path, creating a risk of collision if either party does not notice the other in time to react. The pedestrian continues walking without apparent awareness of the forklift's movement, and the forklift maintains a steady speed without slowing down or signaling its presence. The pedestrian's proximity to the forklift's operating area increases the likelihood of a near-miss incident if the forklift operator fails to see them or the pedestrian fails to notice the forklift's movement in time to avoid it.",
+      "why_it_was_risky": "The pedestrian's path crosses the forklift's potential path, creating a collision risk if either party does not notice the other in time to react. The pedestrian's lack of awareness and the forklift's steady speed increase the likelihood of a near-miss incident if the operator fails to see them or the pedestrian fails to notice the forklift's movement in time to avoid it.",
+      "recommended_action": "Ensure the pedestrian stays clear of the forklift's operating envelope and that the operator remains vigilant for any nearby individuals."
+    }
+  ]
+}
+```

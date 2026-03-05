@@ -1,0 +1,36 @@
+<think>
+Okay, let's break this down. The scenario describes a warehouse where a forklift is operating near a worker. The key points are the forklift moving towards the worker, who steps back to avoid being hit. The main risks here involve pedestrian‑forklift interactions and potential blind spots.
+
+First, the forklift is moving through the aisle, and the worker is nearby. Even though the worker reacts by stepping back, the initial proximity creates a near‑miss situation. The forklift might have limited visibility around its blind spots, especially if the worker was partially obscured by equipment or shelves. The fact that the worker had to take evasive action suggests that the forklift wasn't fully aware of their presence, possibly due to obstructions or poor communication.
+
+The forklift's movement seems controlled, but the worker's need to step back indicates a lack of safe clearance. This could be due to either the forklift operator not noticing the worker or environmental factors blocking the view. Since the worker managed to avoid injury, it's a near‑miss, but the setup still poses a significant risk if similar conditions recur.
+
+Another angle is whether the forklift operator used proper signals or spotters. If not, the blind spot hazard increases. Also, the worker's reaction time and ability to retreat safely depend on the immediate environment—like having enough space to step back without tripping over obstacles.
+
+In summary, the primary issues are the close proximity between the forklift and the worker, possible blind spots, and the worker's reactive avoidance. To mitigate, better communication, ensuring clear pathways, and using spotters when necessary would help prevent such incidents.
+</think>
+
+```json
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A forklift moves toward a pedestrian in a narrow aisle, prompting the pedestrian to step back to avoid collision. The forklift's trajectory and the pedestrian's evasive action indicate a high‑risk near‑miss due to insufficient clearance and potential blind spots. Immediate corrective actions are required to ensure safe navigation in shared workspaces.",
+  "events": [
+    {
+      "start": "00:00.10",
+      "end": "00:07.00",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": ["forklift", "pedestrian_1"],
+      "what_happened": "The forklift advances along the aisle while the pedestrian walks nearby, requiring them to adjust their position to avoid a collision. The pedestrian steps backward to create distance from the approaching forklift, indicating a close encounter with minimal reaction time available."
+    },
+    {
+      "start": "00:00.10",
+      "end": "00:07.00",
+      "hazard_type": "blind_spot",
+      "severity": "medium",
+      "actors": ["forklift", "pedestrian_1"],
+      "what_happened": "The forklift operator may not have been able to see the pedestrian due to obstructions like shelving or the forklift's own mast, leading to a reliance on the pedestrian's awareness to avoid danger. The pedestrian's evasive action compensates for the operator's potential blind spot."
+    }
+  ]
+}
+```

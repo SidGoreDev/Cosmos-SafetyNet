@@ -1,0 +1,17 @@
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A pedestrian is in the forklift's path near the racking; the forklift passes extremely close, forcing an evasive reaction.",
+  "events": [
+    {
+      "start": "00:04.50",
+      "end": "00:06.50",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "critical",
+      "actors": ["forklift", "pedestrian_1"],
+      "what_happened": "A forklift advances toward the right-side aisle while a pedestrian is moving in the same area, resulting in a very close pass near the pedestrian's feet.",
+      "why_it_was_risky": "Foot/leg crushing risk is high when a pedestrian is within the forklift's turning/travel path; reaction time is short and visibility can be limited by the mast/load.",
+      "recommended_action": "Require pedestrians to stay out of forklift aisles during travel, use spotters at blind corners, and enforce slow-speed approach in congested zones."
+    }
+  ]
+}
+

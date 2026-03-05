@@ -1,0 +1,19 @@
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A pedestrian enters the path of a moving forklift without sufficient separation or reaction time, creating a high-risk near-miss. The forklift operator does not stop or yield, and the pedestrian must take evasive action to avoid collision. The primary hazard is the failure to maintain a safe distance and the lack of communication between the moving machinery and the pedestrian in a shared workspace.",
+  "events": [
+    {
+      "start": "00:00.10",
+      "end": "00:07.00",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": [
+        "forklift",
+        "pedestrian"
+      ],
+      "what_happened": "The forklift moves forward in the aisle while the pedestrian walks in the same path. The pedestrian does not notice the forklift until it is too late, forcing them to step back to avoid collision. The forklift continues moving without stopping or signaling a change in direction. The pedestrian's proximity to the forklift's path and the lack of immediate reaction from either party create a dangerous situation.",
+      "why_it_was_risky": "The pedestrian's path intersects with the forklift's trajectory, and the forklift operator fails to yield or communicate. The pedestrian's limited reaction time and the forklift's continuous movement increase the risk of a collision, which could result in serious injury or fatality.",
+      "recommended_action": "The forklift operator should slow down or stop when approaching a pedestrian in the aisle. The pedestrian should remain clear of the forklift's path and use a spotter if necessary. Both parties should maintain clear communication and adhere to safe operating procedures to prevent future incidents."
+    }
+  ]
+}

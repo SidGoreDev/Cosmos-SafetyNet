@@ -1,0 +1,19 @@
+{
+  "overall_risk": "CRITICAL",
+  "summary": "A pedestrian enters the forklift's path while moving in the same direction but from the opposite side, leading to a near-miss as the pedestrian must dodge to avoid collision. The forklift operator fails to yield or slow down, increasing the risk of a serious accident. The pedestrian's quick movement and the forklift's blind spot create a dangerous scenario where a collision could have occurred. Immediate corrective actions are needed to ensure both parties follow safety protocols and maintain proper separation distances.",
+  "events": [
+    {
+      "start": "00:17.90",
+      "end": "00:28.80",
+      "hazard_type": "pedestrian_near_miss",
+      "severity": "high",
+      "actors": [
+        "forklift",
+        "pedestrian"
+      ],
+      "what_happened": "A pedestrian enters the scene from the bottom left, moving in the same direction as the forklift but from the opposite side. The pedestrian moves quickly and must dodge to the right to avoid a collision with the forklift. The forklift continues moving forward without slowing or yielding to the pedestrian's presence.",
+      "why_it_was_risky": "The pedestrian's sudden entry into the forklift's path combined with the lack of yielding by the operator creates a high-risk situation where a collision was narrowly avoided due to the pedestrian's evasive action. This highlights the danger posed by blind spots and failure to adhere to right-of-way rules, which can lead to severe injuries or fatalities if not corrected immediately.",
+      "recommended_action": "Both the forklift operator and pedestrians should strictly adhere to designated pathways and communication protocols. The operator must always check for pedestrians before proceeding, especially when visibility is limited. Pedestrians should remain clear of active machinery zones and signal their intentions clearly to operators."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+session: forklift-vid1-5-rerun
+description: >
+  Forklift demo set (VID1–VID5). Runs forklift hazard reasoning plus the generic
+  incident timeline. Intended for clean dashboard generation from the current
+  `data/videos/forklift safety/` inventory.
+
+jobs:
+  - type: per_stream
+    mode: forklift
+    clips: &forklift_vids
+      - { stream_id: vid_01, path: "data/videos/forklift safety/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4" }
+      - { stream_id: vid_02, path: "data/videos/forklift safety/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4" }
+      - { stream_id: vid_03, path: "data/videos/forklift safety/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4" }
+      - { stream_id: vid_04, path: "data/videos/forklift safety/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4" }
+      - { stream_id: vid_05, path: "data/videos/forklift safety/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4" }
+    output_dir: outputs/forklift_vid1_5/per_stream/
+
+  - type: per_stream
+    mode: timeline
+    clips: *forklift_vids
+    output_dir: outputs/forklift_vid1_5/per_stream/
+

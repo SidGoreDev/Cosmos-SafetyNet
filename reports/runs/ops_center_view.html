@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cosmos SafetyNet — Forklift Demo</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #111a2e;
+        --panel2: #0e1729;
+        --border: #23304a;
+        --text: #e7eefc;
+        --muted: #9fb1d1;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        --ok: #27d17f;
+        --warn: #f4c430;
+        --high: #ff8c42;
+        --crit: #ff4d4f;
+        --accent: #6ea8fe;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        background: radial-gradient(1200px 800px at 20% 0%, #132042 0%, var(--bg) 55%);
+        color: var(--text);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(17, 26, 46, 0.75);
+        backdrop-filter: blur(8px);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .title {
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        line-height: 1.1;
+      }
+
+      header .meta {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #sidebar-btn {
+        display: none;
+      }
+
+      .icon-btn {
+        border: 1px solid var(--border);
+        background: rgba(14, 23, 41, 0.85);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 8px 10px;
+        font-family: var(--mono);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .icon-btn:hover {
+        border-color: rgba(110, 168, 254, 0.55);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        min-height: calc(100vh - 58px);
+      }
+
+      aside {
+        border-right: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(17, 26, 46, 0.7), rgba(14, 23, 41, 0.7));
+      }
+
+      .sidebar-inner {
+        padding: 14px 12px 18px 12px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+
+      .select {
+        border: 1px solid var(--border);
+        background: rgba(14, 23, 41, 0.85);
+        color: var(--text);
+        padding: 8px 10px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-family: var(--mono);
+      }
+
+      .toggle {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+
+      .search {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: rgba(14, 23, 41, 0.85);
+        color: var(--text);
+        padding: 10px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+
+      .clip-list {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .clip-item {
+        border: 1px solid var(--border);
+        background: rgba(17, 26, 46, 0.6);
+        border-radius: 12px;
+        padding: 10px 10px;
+        cursor: pointer;
+      }
+
+      .clip-item:hover {
+        border-color: rgba(110, 168, 254, 0.55);
+      }
+
+      .clip-item.selected {
+        border-color: rgba(110, 168, 254, 0.95);
+        box-shadow: 0 0 0 1px rgba(110, 168, 254, 0.35) inset;
+      }
+
+      .clip-name {
+        font-size: 13px;
+        font-family: var(--mono);
+        line-height: 1.2;
+        word-break: break-word;
+      }
+
+      .badges {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(14, 23, 41, 0.9);
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+
+      .badge.ok { color: #04160d; border-color: rgba(39, 209, 127, 0.4); background: rgba(39, 209, 127, 0.9); }
+      .badge.warn { color: #1c1300; border-color: rgba(244, 196, 48, 0.4); background: rgba(244, 196, 48, 0.95); }
+      .badge.high { color: #1a0b00; border-color: rgba(255, 140, 66, 0.4); background: rgba(255, 140, 66, 0.95); }
+      .badge.crit { color: #1b0000; border-color: rgba(255, 77, 79, 0.4); background: rgba(255, 77, 79, 0.95); }
+
+      main {
+        padding: 16px 18px 28px 18px;
+      }
+
+      .panel {
+        border: 1px solid var(--border);
+        background: rgba(17, 26, 46, 0.62);
+        border-radius: 14px;
+        padding: 14px 14px;
+        margin-bottom: 14px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .h1 {
+        font-size: 16px;
+        font-weight: 700;
+        font-family: var(--mono);
+      }
+
+      .subtle {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+
+      details {
+        border-top: 1px solid rgba(35, 48, 74, 0.8);
+        padding-top: 10px;
+        margin-top: 10px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: rgba(14, 23, 41, 0.85);
+        border: 1px solid rgba(35, 48, 74, 0.8);
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: #d6e3ff;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th, td {
+        border-bottom: 1px solid rgba(35, 48, 74, 0.75);
+        padding: 8px 8px;
+        vertical-align: top;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        text-align: left;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(35, 48, 74, 0.8);
+      }
+
+      .table-wrap table {
+        border: none;
+      }
+
+      .timeline {
+        margin-top: 10px;
+        border: 1px solid rgba(35, 48, 74, 0.8);
+        border-radius: 12px;
+        background: rgba(14, 23, 41, 0.85);
+        padding: 10px 10px;
+      }
+
+      .lane {
+        position: relative;
+        height: 22px;
+        border-radius: 10px;
+        background: rgba(17, 26, 46, 0.6);
+        overflow: hidden;
+      }
+
+      .bar {
+        position: absolute;
+        top: 3px;
+        height: 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        opacity: 0.92;
+      }
+      .bar:hover {
+        opacity: 1;
+        outline: 1px solid rgba(231, 238, 252, 0.55);
+      }
+
+      .video {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      video {
+        width: 100%;
+        max-height: 360px;
+        background: #000;
+        border-radius: 14px;
+        border: 1px solid rgba(35, 48, 74, 0.8);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(35, 48, 74, 0.8);
+        background: rgba(14, 23, 41, 0.85);
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .pill input[type="file"] {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 1024px) {
+        .layout { grid-template-columns: 1fr; }
+        aside { border-right: none; border-bottom: 1px solid var(--border); }
+        .grid2 { grid-template-columns: 1fr; }
+        header .meta { max-width: 55vw; }
+      }
+
+      @media (max-width: 720px) {
+        #sidebar-btn { display: inline-flex; }
+        .col-actors, .col-why, .col-action { display: none; }
+        header { padding: 12px 12px; }
+        main { padding: 14px 12px 22px 12px; }
+      }
+
+      /* Off-canvas sidebar for phones */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 140ms ease;
+        z-index: 8;
+      }
+
+      @media (max-width: 720px) {
+        aside {
+          position: fixed;
+          left: 0;
+          top: 58px;
+          bottom: 0;
+          width: min(92vw, 420px);
+          transform: translateX(-110%);
+          transition: transform 160ms ease;
+          z-index: 9;
+          border-right: 1px solid var(--border);
+        }
+        body.sidebar-open aside {
+          transform: translateX(0);
+        }
+        body.sidebar-open .overlay {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-left">
+        <button class="icon-btn" id="sidebar-btn" type="button">Clips</button>
+        <div style="min-width: 0;">
+          <div class="title">Cosmos SafetyNet — Forklift Demo</div>
+          <div class="meta" id="meta"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="sidebar-inner">
+          <div class="filters">
+            <select id="group" class="select"></select>
+            <label class="toggle"><input id="only-outputs" type="checkbox" /> with outputs</label>
+          </div>
+          <input id="search" class="search" placeholder="Filter clips (type to search)…" />
+          <div class="clip-list" id="clip-list"></div>
+        </div>
+      </aside>
+      <div class="overlay" id="overlay"></div>
+      <main>
+        <div id="main"></div>
+      </main>
+    </div>
+
+    <script id="ops-data" type="application/json">{"generated_at": "2026-03-05T23:31:27.367960+00:00", "results_dir": "outputs/forklift_vid1_5/per_stream", "videos_dir": "data/videos/forklift safety", "clips": [{"clip": "VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4", "video": {"path": "data/videos/forklift safety/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4", "group": "(root)", "size_bytes": 1274409}, "modes": {"forklift": {"json": {"overall_risk": "CRITICAL", "summary": "The forklift operator is moving through a shared workspace with pedestrians, creating a high risk of collision. The operator is navigating turns and reversing without visible spotters or communication, while pedestrians are walking closely in the same area. The forklift's blind spots and the pedestrians' proximity increase the likelihood of a near miss or accident. Immediate action is needed to ensure clear separation and communication between the operator and pedestrians.", "events": [{"start": "00:00.70", "end": "00:09.50", "hazard_type": "blind_spot", "severity": "high", "actors": ["forklift", "forklift_operator"], "what_happened": "The forklift operator is turning left and reversing without visible spotters, limiting their ability to see pedestrians nearby. The forklift's blind spots obstruct the operator's view of the surrounding area, especially during turns and reversals. The operator is moving at a moderate speed but lacks clear visibility of pedestrians entering the shared workspace. The forklift's movements create a risk of collision with pedestrians who are walking in the same area. The operator should slow down, use horns, and ensure pedestrians are aware of the forklift's path before proceeding. Pedestrians should stay clear of the forklift's path and wait until the operator has passed. The operator's blind spots and the pedestrians' proximity make this a high-risk scenario. The lack of visible safety measures like spotters or warning signals exacerbates the danger. The operator should maintain low speed, use horns, and ensure pedestrians are aware of the forklift's movements. Pedestrians should avoid the area or wait until the forklift has passed. The overall risk is elevated due to the shared workspace and limited visibility.", "why_it_was_risky": "The forklift's blind spots and the pedestrians' proximity increase the likelihood of a collision. The operator's failure to use spotters or communicate with pedestrians heightens the risk of a serious accident. The shared workspace without proper separation creates an environment where collisions can easily occur, especially during turns and reversals when visibility is poorest. The combination of these factors makes this situation extremely dangerous, requiring immediate corrective actions to prevent harm to both the operator and pedestrians.", "recommended_action": "The operator should immediately reduce speed, activate audible warnings, and ensure all pedestrians are clearly aware of the forklift's path before continuing. Spotters should be deployed during turns and reversals to enhance visibility. Pedestrians must remain outside the forklift's operational zone until the vehicle has safely passed. Clear signage and designated walkways should be established to separate pedestrian and forklift traffic areas permanently."}, {"start": "00:18.30", "end": "00:36.00", "hazard_type": "pedestrian_near_miss", "severity": "high", "actors": ["pedestrian_1", "pedestrian_2", "forklift_operator"], "what_happened": "Pedestrians are walking in the same area as the forklift, creating a shared workspace. The pedestrians are moving towards the forklift's path, increasing the risk of collision. The forklift operator is not slowing down or signaling to the pedestrians, and there is no visible communication between them. The pedestrians are in close proximity to the forklift, which is moving through the shared space. The operator's blind spots and the pedestrians' proximity make this a high-risk scenario. The lack of visible safety measures like spotters or warning signals exacerbates the danger. The operator should maintain low speed, use horns, and ensure pedestrians are aware of the forklift's movements. Pedestrians should avoid the area or wait until the forklift has passed. The overall risk is elevated due to the shared workspace and limited visibility.", "why_it_was_risky": "The pedestrians' presence in the forklift's operational zone without any protective barriers or communication mechanisms poses a significant collision risk. The operator's failure to acknowledge the pedestrians' presence and adjust their behavior escalates the danger. The shared workspace setup increases the chance of sudden movements that could lead to accidents, particularly if either party misjudges the other's intentions or speed. This scenario demands urgent intervention to prevent a potentially catastrophic outcome involving multiple individuals and heavy machinery.", "recommended_action": "Immediate cessation of movement by the forklift until the pedestrians have moved to a safe distance. The operator must implement a system of visual and auditory alerts to warn pedestrians continuously. Designated pathways for pedestrians and forklifts should be enforced, with physical barriers separating the zones when possible. Regular training sessions on safe practices in shared workspaces should be mandatory for all personnel involved."}]}, "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__forklift.json", "think": "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__forklift.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__forklift.raw.txt"}, "think": "Okay, let's see. The video shows a forklift operator moving around an outdoor area with metal pipes. The operator is navigating carefully, making turns and reversing. The key points are the forklift's movements and the presence of pedestrians.\n\nFirst, the forklift is seen moving forward, turning left, and then reversing. The operator is attentive, but there are pedestrians nearby. The pedestrians are walking in the same area as the forklift, which is a shared space. The forklift is moving at a moderate speed, but the pedestrians are close by. The operator might not see them immediately because of the forklift's blind spots, especially when reversing or turning. The pedestrians are moving towards the forklift's path, which creates a risk of collision if the operator doesn't notice them in time. The video does not show a spotter or any signals from the forklift, so communication is unclear. The pedestrians are in the vicinity, and the forklift is moving through the same area, increasing the chance of a near miss. The operator needs to be extra cautious, slow down, and check surroundings before proceeding. The pedestrians should also stay clear of the forklift's path to avoid any accidents. The situation is risky because both parties are in the same space without clear separation. The main hazards here are the potential for the forklift to hit a pedestrian or the pedestrian to walk into the forklift's path. The operator's blind spots and the pedestrians' proximity make this a high-risk scenario. The lack of visible safety measures like spotters or warning signals exacerbates the danger. The operator should maintain low speed, use horns, and ensure pedestrians are aware of the forklift's movements. Pedestrians should avoid the area or wait until the forklift has passed. The overall risk is elevated due to the shared workspace and limited visibility."}, "timeline": {"json": [{"start": "00:00.70", "end": "00:06.60", "caption": "The forklift operator nearly collides with the stacked metal pipes while maneuvering, indicating poor spatial awareness or unstable positioning of the load, creating a high-risk scenario where the pipes could shift or fall under sudden movement.", "event_type": "near_miss", "severity": "high", "recommended_action": "Implement a spotter system when navigating tight spaces and ensure the forklift is properly stabilized before moving."}, {"start": "00:18.30", "end": "00:27.20", "caption": "Pedestrians walk directly into the forklift’s operational area without maintaining a safe distance, exposing themselves to collision risks from both the moving vehicle and any falling materials, violating basic workplace safety norms.", "event_type": "near_miss", "severity": "high", "recommended_action": "Enforce strict pedestrian exclusion zones around active machinery and require audible warnings or barriers to prevent unauthorized entry."}, {"start": "00:30.10", "end": "00:38.90", "caption": "The forklift exhibits signs of instability while attempting to lift or reposition the pipes, likely due to uneven weight distribution or exceeding its capacity, posing a danger of tipping or dropping the load unexpectedly.", "event_type": "improper_handling", "severity": "medium", "recommended_action": "Conduct regular load assessments and ensure operators are trained to handle weights within the forklift’s rated capacity to avoid mechanical stress."}], "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__timeline.json", "think": "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__timeline.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__timeline.raw.txt"}, "think": "Okay, let's see. In this sequence, a forklift operator maneuvers around a stack of metal pipes within what appears to be a warehouse or industrial setting. The operator navigates carefully but comes close to colliding with the stacked materials at one point, indicating potential instability or misjudgment in positioning. Pedestrians enter the scene, walking near the forklift's path, which poses a significant risk if the vehicle were to lose control or tip over. The presence of pedestrians so close to active machinery highlights a lack of proper safety protocols regarding pedestrian access during operations involving heavy equipment. Additionally, the forklift seems overloaded or improperly balanced as it struggles slightly while moving, suggesting possible improper loading practices that could lead to accidents. The overall environment lacks clear demarcations for safe zones, increasing the likelihood of collisions between vehicles and people.\n\nBased on this analysis, the key safety issues are near misses involving the forklift and pedestrians, improper handling of materials, and inadequate safety measures in the workspace."}}}, {"clip": "VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4", "video": {"path": "data/videos/forklift safety/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4", "group": "(root)", "size_bytes": 1723491}, "modes": {"forklift": {"json": {"overall_risk": "CRITICAL", "summary": "A pedestrian enters the forklift's operational path while it is moving and lifting a large box, creating a high-risk near-miss. The forklift operator lacks clear visibility due to the box obstructing their view, and the pedestrian is too close to react in time if the forklift suddenly stops or shifts. Immediate separation between the pedestrian and the forklift is required to prevent a collision or tip-over incident.", "events": [{"start": "00:00.20", "end": "00:13.90", "hazard_type": "pedestrian_near_miss", "severity": "high", "actors": ["forklift_1", "forklift_2", "pedestrian_1"], "what_happened": "Forklift 1 is moving a large box while pedestrian 1 walks nearby in the same aisle. The pedestrian remains in the forklift's path as the forklift continues its operation, with no visible separation or communication between them. The forklift's load partially obstructs the operator's view, increasing the risk of collision if the pedestrian steps closer or the forklift changes direction abruptly.", "why_it_was_risky": "The pedestrian's proximity to the moving forklift and obstructed operator visibility create a dangerous scenario where a sudden stop or shift in the forklift's path could result in a collision. The pedestrian has insufficient time to react due to the lack of clear separation and communication.", "recommended_action": "The forklift operator should immediately stop and ensure the pedestrian is clear of the operational area. The pedestrian must stay out of the forklift's path until the forklift has safely completed its task. Clear signage or a designated walkway should be established to separate pedestrian and forklift traffic."}]}, "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4__forklift.json", "think": "outputs/forklift_vid1_5/per_stream/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4__forklift.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4__forklift.raw.txt"}, "think": "Okay, let's break this down. The video shows a warehouse with two forklifts and a pedestrian. The main issue is forklift 1 lifting a large box and moving it, while pedestrian 1 is walking nearby. The key hazard here is the pedestrian being in the forklift's path. The forklift operator might not see the pedestrian, especially if the box blocks the view. The pedestrian is moving in the same general area as the forklift, which is a risk because there's limited time to react if the forklift suddenly stops or changes direction. The forklift is moving at a moderate speed, but the pedestrian's proximity means even a slight miscalculation could lead to a collision. The video does not show a spotter or any warning signals, so the pedestrian might not have enough time to move out of the way. The most critical part is when the forklift is lifting and moving the box, as that's when the load could shift or the operator might lose control, increasing the risk. The pedestrian's path isn't clearly separated from the forklift's operational area, which is a major safety concern. The operator should be extra cautious, maybe slow down, and ensure the pedestrian is aware of their movement. The pedestrian should also stay clear of the forklift's path and avoid walking in the same lane."}, "timeline": {"json": [{"start": "00:10.30", "end": "00:10.30", "caption": "The forklift operator loses control of the box, causing it to tilt and fall toward the pedestrian nearby. This is a critical safety hazard as the falling object poses a direct threat of injury to the pedestrian and potential damage to the warehouse environment, with no protective barriers in place to mitigate the impact.", "event_type": "near_miss", "severity": "high", "recommended_action": "Immediately stop the forklift, secure the falling object, and ensure the pedestrian is safely evacuated from the area. Conduct a post‑incident inspection to reinforce operator training on load stability and emergency response protocols."}, {"start": "00:00.20", "end": "00:13.90", "caption": "The pedestrian remains in close proximity to the forklift's operational path, moving into the forklift's blind spot as it maneuvers. This is a safety violation, as pedestrians should be restricted from entering the forklift's operational zone to prevent collisions or crush injuries, especially during heavy lifting operations.", "event_type": "near_miss", "severity": "medium", "recommended_action": "Enforce a pedestrian exclusion zone around forklift operations and implement visual or auditory signals to alert workers when a forklift is active. Assign a spotter to guide the forklift if visibility is compromised."}], "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4__timeline.json", "think": "outputs/forklift_vid1_5/per_stream/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4__timeline.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID2 Forklift ear miss pedestrian not watching almost gets hit twice - ForkliftTrainingSystems (480p, h264).mp4__timeline.raw.txt"}, "think": "Okay, let's see. The user provided a detailed description of a warehouse environment and the actions of a forklift operator and a pedestrian. I need to identify any safety‑relevant events based on the given information.\n\nFirst, the forklift operator is moving a pallet with a large box. At 00:10.30, the forklift operator loses control of the box, causing it to tilt and fall. That's a critical event because falling objects can seriously injure people or damage property. The pedestrian is nearby, so this is a near‑miss or actual hazard. The recommended action would be to stop the forklift, ensure the pedestrian is safe, and maybe inspect the forklift's stability.\n\nAlso, the pedestrian is moving around the forklift, which is a violation of safety protocols. In the video, the pedestrian is near the forklift when it starts moving, which is a high‑risk situation. The correct action here would be to keep pedestrians away from the forklift's operational area. The video shows the pedestrian moving closer to the falling box, which adds to the danger.\n\nLooking at the other elements, the forklift is moving at a constant speed, and there's an American flag in the background. The boxes are stacked, but there's no indication of overloading or unstable stacking beyond the falling box. The main issues are the loss of control and the pedestrian's proximity. The video does not show PPE violations or ergonomic risks, but the near‑miss with the falling box is the primary concern.\n\nSo, the key events are the forklift losing control and the pedestrian being in the wrong place at the wrong time. The severity is high because of the falling object and potential injury. The recommended actions should address both the immediate hazard and the need to prevent future incidents by training the operator and enforcing pedestrian restrictions."}}}, {"clip": "VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4", "video": {"path": "data/videos/forklift safety/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4", "group": "(root)", "size_bytes": 835153}, "modes": {"forklift": {"json": {"overall_risk": "CRITICAL", "summary": "A pedestrian is positioned near the forklift's path while performing tasks, creating a high-risk scenario for a collision or injury. The forklift operator proceeds forward without ensuring sufficient clearance, and the pedestrian's proximity increases vulnerability to sudden movements. Immediate corrective action is required to separate the pedestrian from the forklift’s operational zone.", "events": [{"start": "00:00.20", "end": "00:11.10", "hazard_type": "pedestrian_near_miss", "severity": "high", "actors": ["forklift", "worker"], "what_happened": "The forklift moves forward toward the worker, who is initially near the shelf. The worker bends down and later moves away, remaining within the forklift’s operational envelope. The forklift continues advancing without stopping, maintaining close proximity to the worker’s path.", "why_it_was_risky": "The worker remains in the forklift’s operational area, increasing the risk of collision due to limited reaction time if either party makes sudden movements. The lack of communication between the forklift operator and the worker exacerbates the danger, as neither party acknowledges the other’s presence effectively.", "recommended_action": "The forklift operator should immediately stop and ensure the pedestrian has moved to a safe distance before proceeding. Workers should avoid entering the forklift’s operational zone until the vehicle has cleared the area completely."}, {"start": "00:00.20", "end": "00:11.10", "hazard_type": "right_of_way", "severity": "medium", "actors": ["forklift", "worker"], "what_happened": "The forklift operator fails to yield to the worker’s presence, continuing forward despite the pedestrian’s activity nearby. The worker does not visibly signal or retreat further from the forklift’s trajectory.", "why_it_was_risky": "The forklift operator’s failure to recognize the worker’s right-of-way creates an unsafe situation where both parties could collide. Without proper acknowledgment or yielding, the risk of injury significantly increases due to the unpredictable nature of human movement in shared spaces.", "recommended_action": "The forklift operator must establish clear communication with the worker, confirming that the pedestrian has safely relocated before resuming operation. Future instances require adherence to right-of-way protocols to prevent similar risks."}]}, "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4__forklift.json", "think": "outputs/forklift_vid1_5/per_stream/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4__forklift.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4__forklift.raw.txt"}, "think": "Okay, let's break this down. The scenario describes a warehouse environment where a forklift is operating near shelves and boxes. The key points are the forklift moving forward, a worker nearby, and potential hazards related to their interaction.\n\nFirst, I need to identify the main risks. The forklift is moving towards the worker who is standing close to the shelf. Since the worker is in the vicinity of the forklift's path, there's a risk of collision if the forklift operator doesn't notice them. The worker might not see the forklift either, especially if they're focused on their task. The video shows the worker bending down and then moving away, which could mean they were momentarily out of sight or not paying attention to the forklift's movement.\n\nNext, considering the forklift's operation, the video does not show any obstacles blocking its view, so maybe the operator has a clear line of sight. However, the presence of boxes and shelves could create blind spots. The worker's position near the shelf might put them in the forklift's blind spot if the operator isn't looking carefully. Also, the worker's movement away from the shelf could lead them back into the forklift's path unexpectedly.\n\nThe possible hazards here are pedestrian near-misses because the worker is in the forklift's operating area. There's also a risk of instability if the forklift hits something or someone, causing a tip-over. But since the video doesn't mention the forklift actually hitting anything yet, the immediate concern is the proximity and potential for a collision.\n\nLooking at the recommended actions, the operator should maintain a safe distance, check surroundings before moving, and ensure the worker stays clear. The worker should stay alert and keep a safe distance from moving machinery. Both parties need to communicate effectively to prevent accidents.\n\nSo, putting this together, the primary hazard is the worker being too close to the forklift's path, leading to a pedestrian near-miss. The risk is heightened because the worker is near a shelf where they might not see the forklift coming, and the forklift operator might not have enough time to stop if the worker moves suddenly."}, "timeline": {"json": [{"start": "00:00.20", "end": "00:11.10", "caption": "A person is seen standing very close to a forklift as it moves forward, creating a potential collision risk due to insufficient safe distance between the operator and the moving machinery. The person’s lack of visible reaction to the forklift’s motion further increases the danger, suggesting possible complacency or distraction in a hazardous area.", "event_type": "near_miss", "severity": "high", "recommended_action": "Enforce a strict pedestrian exclusion zone around operating forklifts and implement audible warnings to alert nearby individuals of approaching vehicles."}], "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4__timeline.json", "think": "outputs/forklift_vid1_5/per_stream/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4__timeline.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID3 Forklift nearly runs over pedestrian foot - ForkliftTrainingSystems (480p, h264).mp4__timeline.raw.txt"}, "think": "Okay, let's break this down. In the sequence of frames provided, there is a noticeable interaction between a person and a forklift within a warehouse environment. Initially, the individual appears to be positioned near the forklift, possibly engaging with it or preparing to operate it. As the frames progress, the forklift begins to move forward while the person remains close by, indicating potential proximity that could pose a risk if not managed properly. The movement of the forklift suggests an operation might be underway, but the presence of the person so near raises concerns about safe distancing protocols being followed. Additionally, the person's body language does not show signs of immediate reaction to the forklift's motion, which could imply either familiarity with the machinery or a lack of awareness regarding the ongoing activity. This scenario highlights a potential hazard where human operators may inadvertently come into contact with moving equipment, emphasizing the need for strict adherence to safety guidelines during such operations.\n\nBased on this analysis, the main issue here seems to be the proximity of the person to the forklift while it is moving. That’s a classic near-miss situation. The person isn’t reacting quickly enough, maybe because they're used to working around the forklift, but that doesn't make it any safer. The forklift operator might not have seen them, or the person might have been distracted. Either way, this is a clear example of a safety violation where proper spacing wasn't maintained. The recommended action would be to ensure that pedestrians stay at a safe distance from moving forklifts and that both operators and workers receive regular training on safe practices to prevent such incidents."}}}, {"clip": "VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4", "video": {"path": "data/videos/forklift safety/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4", "group": "(root)", "size_bytes": 2515377}, "modes": {"forklift": {"json": {"overall_risk": "CRITICAL", "summary": "A pedestrian enters the forklift's path while moving in the same direction but from the opposite side, leading to a near-miss as the pedestrian must dodge to avoid collision. The forklift operator fails to yield or slow down, increasing the risk of a serious accident. The pedestrian's quick movement and the forklift's blind spot create a dangerous scenario where a collision could have occurred. Immediate corrective actions are needed to ensure both parties follow safety protocols and maintain proper separation distances.", "events": [{"start": "00:17.90", "end": "00:28.80", "hazard_type": "pedestrian_near_miss", "severity": "high", "actors": ["forklift", "pedestrian"], "what_happened": "A pedestrian enters the scene from the bottom left, moving in the same direction as the forklift but from the opposite side. The pedestrian moves quickly and must dodge to the right to avoid a collision with the forklift. The forklift continues moving forward without slowing or yielding to the pedestrian's presence.", "why_it_was_risky": "The pedestrian's sudden entry into the forklift's path combined with the lack of yielding by the operator creates a high-risk situation where a collision was narrowly avoided due to the pedestrian's evasive action. This highlights the danger posed by blind spots and failure to adhere to right-of-way rules, which can lead to severe injuries or fatalities if not corrected immediately.", "recommended_action": "Both the forklift operator and pedestrians should strictly adhere to designated pathways and communication protocols. The operator must always check for pedestrians before proceeding, especially when visibility is limited. Pedestrians should remain clear of active machinery zones and signal their intentions clearly to operators."}]}, "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4__forklift.json", "think": "outputs/forklift_vid1_5/per_stream/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4__forklift.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4__forklift.raw.txt"}, "think": "Okay, let's break this down. The video shows a warehouse with a forklift moving around, and a pedestrian appears unexpectedly. The forklift is moving forward and then turns right, which is normal. But when the pedestrian enters the scene, they're walking in the same direction as the forklift but from the opposite side. The pedestrian is moving quickly, which is risky because the forklift might not have enough time to react. The forklift doesn't slow down or stop, so the pedestrian has to dodge to avoid a collision. The pedestrian's path crosses the forklift's path, which is a near-miss situation. The forklift operator might not see the pedestrian until it's too late, especially if there are blind spots or if the pedestrian is in a hard-to-see area. The pedestrian's quick movement increases the risk because they might not have enough time to stop or move out of the way. The forklift's speed and the pedestrian's path create a dangerous scenario where a collision could happen. The warehouse layout with shelves and other objects might also limit the pedestrian's escape routes. The forklift's failure to yield or slow down contributes to the risk. The pedestrian's actions show a lack of awareness of the forklift's presence, which is a common cause of accidents in warehouses. The situation highlights the need for both the forklift operator and pedestrians to be vigilant and follow safety protocols."}, "timeline": {"json": [{"start": "00:17.90", "end": "00:30.90", "caption": "A pedestrian enters the frame and walks through the aisle where a forklift was previously operating, creating a potential collision risk as the forklift may still be in motion or its path remains unsecured. This violates warehouse safety protocols by allowing a pedestrian to occupy the same space as a moving vehicle without proper clearance or communication.", "event_type": "near_miss", "severity": "medium", "recommended_action": "The forklift operator should immediately stop and verify that the pedestrian has cleared the aisle before resuming operation. Pedestrians must be restricted from walking in active vehicle zones unless designated walkways are clearly marked and separated."}], "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4__timeline.json", "think": "outputs/forklift_vid1_5/per_stream/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4__timeline.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID4 Forklifts are dangerous - Ed Davidson There ya have it (720p, h264).mp4__timeline.raw.txt"}, "think": "Okay, let's see. The user provided a detailed description of a warehouse scene with a forklift operator and a person walking nearby. I need to identify any safety‑relevant events based on that.\n\nFirst, the forklift is moving across the aisle while a person is walking in the same area. That’s a potential hazard because pedestrians shouldn’t be in the path of a moving forklift. The person enters from the bottom left and walks toward the center, which might put them in danger if the forklift isn’t aware of their presence. The forklift operator might not have seen the pedestrian, leading to a possible collision or near‑miss. Since the camera angle shows both elements, the timing of their movement relative to each other matters. The severity here could be medium to high depending on how close they get. The recommended action would be for the forklift operator to slow down or stop, check for pedestrians, and ensure safe passage before proceeding. Also, maybe the warehouse needs better signage or barriers to separate pedestrian and vehicle paths. I should note the exact timestamps when the person appears and the forklift moves into the aisle. Let me check the original video again to confirm the times. The person enters around 00:17 and walks until 00:30, while the forklift is moving between 00:00 and 00:15. So during those overlapping moments, especially around 00:17 to 00:30, there’s a risk. The forklift might still be in motion even after 00:15, but the main overlap is when the person is present. Therefore, the key event is the pedestrian entering the forklift’s path without clearance. The answer should highlight that near‑miss scenario and suggest stopping the forklift and ensuring pedestrian safety."}}}, {"clip": "VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4", "video": {"path": "data/videos/forklift safety/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4", "group": "(root)", "size_bytes": 645141}, "modes": {"forklift": {"json": {"overall_risk": "CRITICAL", "summary": "A pedestrian enters the path of a moving forklift without sufficient separation or reaction time, creating a high-risk near-miss. The forklift operator does not stop or yield, and the pedestrian must take evasive action to avoid collision. The primary hazard is the failure to maintain a safe distance and the lack of communication between the moving machinery and the pedestrian in a shared workspace.", "events": [{"start": "00:00.10", "end": "00:07.00", "hazard_type": "pedestrian_near_miss", "severity": "high", "actors": ["forklift", "pedestrian"], "what_happened": "The forklift moves forward in the aisle while the pedestrian walks in the same path. The pedestrian does not notice the forklift until it is too late, forcing them to step back to avoid collision. The forklift continues moving without stopping or signaling a change in direction. The pedestrian's proximity to the forklift's path and the lack of immediate reaction from either party create a dangerous situation.", "why_it_was_risky": "The pedestrian's path intersects with the forklift's trajectory, and the forklift operator fails to yield or communicate. The pedestrian's limited reaction time and the forklift's continuous movement increase the risk of a collision, which could result in serious injury or fatality.", "recommended_action": "The forklift operator should slow down or stop when approaching a pedestrian in the aisle. The pedestrian should remain clear of the forklift's path and use a spotter if necessary. Both parties should maintain clear communication and adhere to safe operating procedures to prevent future incidents."}]}, "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4__forklift.json", "think": "outputs/forklift_vid1_5/per_stream/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4__forklift.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4__forklift.raw.txt"}, "think": "Okay, let's see. The video shows a warehouse scene with a forklift moving and a pedestrian nearby. The forklift is moving forward, and the pedestrian is walking in the same aisle. The pedestrian is in the path of the forklift, which is moving at a moderate speed. The pedestrian doesn't seem to notice the forklift or doesn't react in time. The forklift operator might not see the pedestrian because of the angle or the forklift's blind spot. The pedestrian is too close to the forklift's path, and there's no clear indication that either party is yielding. The forklift continues moving without stopping, and the pedestrian has to step back to avoid being hit. This is a near-miss situation where the pedestrian could have been seriously injured.\n\nThe main issue here is that the pedestrian is in the forklift's path without enough time or space to react. The forklift operator might not have seen the pedestrian due to the blind spot created by the forklift's structure or the angle of the camera. The pedestrian's proximity to the moving forklift increases the risk of a collision. The lack of immediate reaction from either party means the situation is critical. The forklift's movement and the pedestrian's path intersect without proper communication or yielding, leading to a dangerous scenario."}, "timeline": {"json": [{"start": "00:03.300", "end": "00:06.600", "caption": "A pedestrian walks too closely to an operating forklift, increasing the risk of collision as the forklift maneuvers the load. The pedestrian's unpredictable movement near the forklift's path creates a hazardous situation, requiring immediate attention to prevent injury or damage. The forklift operator should reduce speed or halt if the pedestrian remains in the operational zone, while the pedestrian should maintain a safe distance from the forklift's path to avoid a potential accident.", "event_type": "near_miss", "severity": "high", "recommended_action": "The forklift operator should slow down or stop if the pedestrian encroaches on the operational zone. The pedestrian should be instructed to stay clear of the forklift's path to avoid collision."}], "paths": {"json": "outputs/forklift_vid1_5/per_stream/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4__timeline.json", "think": "outputs/forklift_vid1_5/per_stream/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4__timeline.think.txt", "raw": "outputs/forklift_vid1_5/per_stream/VID5 Near miss walk into the path of a forklift - ForkliftTrainingSystems (480p, h264).mp4__timeline.raw.txt"}, "think": "Okay, let's see. The user provided a detailed description of a warehouse video and asked to generate a timestamped incident report of safety-relevant events. The video shows a forklift moving a load while a pedestrian is nearby, which is a potential hazard. The forklift operator is supposed to maintain a safe distance from the pedestrian. The pedestrian is moving unpredictably, which could lead to a collision. The forklift's load is stable, but the proximity to the pedestrian is a concern. The warehouse has clear pathways and organized storage, which helps, but the interaction between the forklift and pedestrian is risky. The forklift operator should be cautious, maybe slow down or stop if the pedestrian gets too close. The pedestrian should stay clear of the forklift's path to avoid injury. The timestamp shown is 00:03.300 to 00:06.600, so the incident happens around that time. The key safety issues here are the near-miss between the forklift and pedestrian, which could result in injury if not addressed."}}}], "meta": {"num_clips": 5, "num_with_outputs": 5, "num_json_files": 10, "known_modes": ["forklift", "full", "load", "safety", "security", "timeline"]}}</script>
+    <script>
+      const data = JSON.parse(document.getElementById("ops-data").textContent);
+      const metaEl = document.getElementById("meta");
+      const metaParts = [];
+      if (data.results_dir) metaParts.push(`results=${data.results_dir}`);
+      if (data.videos_dir) metaParts.push(`videos=${data.videos_dir}`);
+      if (data.meta && typeof data.meta.num_clips === "number") metaParts.push(`clips=${data.meta.num_clips}`);
+      if (data.meta && typeof data.meta.num_with_outputs === "number") metaParts.push(`with_outputs=${data.meta.num_with_outputs}`);
+      if (data.generated_at) metaParts.push(`generated_at=${data.generated_at}`);
+      metaEl.textContent = metaParts.join("  ");
+
+      const clips = data.clips || [];
+      const clipListEl = document.getElementById("clip-list");
+      const mainEl = document.getElementById("main");
+      const searchEl = document.getElementById("search");
+      const groupEl = document.getElementById("group");
+      const onlyOutputsEl = document.getElementById("only-outputs");
+      const sidebarBtn = document.getElementById("sidebar-btn");
+      const overlayEl = document.getElementById("overlay");
+
+      function openSidebar() { document.body.classList.add("sidebar-open"); }
+      function closeSidebar() { document.body.classList.remove("sidebar-open"); }
+      sidebarBtn.addEventListener("click", () => {
+        if (document.body.classList.contains("sidebar-open")) closeSidebar();
+        else openSidebar();
+      });
+      overlayEl.addEventListener("click", closeSidebar);
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function mmssffToSeconds(ts) {
+        const m = String(ts || "").trim().match(/^(\d{1,2}):(\d{2})\.(\d{1,3})$/);
+        if (!m) return null;
+        const mm = parseInt(m[1], 10);
+        const ss = parseInt(m[2], 10);
+        const ff = parseInt(m[3], 10);
+        const denom = (m[3].length === 1) ? 10 : (m[3].length === 2) ? 100 : 1000;
+        return mm * 60 + ss + (ff / denom);
+      }
+
+      function severityClass(sev) {
+        const s = String(sev || "").toLowerCase();
+        if (s === "low") return "ok";
+        if (s === "medium") return "warn";
+        if (s === "high") return "high";
+        if (s === "critical") return "crit";
+        return "";
+      }
+
+      function overallRiskClass(risk) {
+        const r = String(risk || "").toUpperCase();
+        if (r === "SAFE" || r === "CLEAR" || r === "COMPLIANT" || r === "NORMAL") return "ok";
+        if (r === "WARNING" || r === "ALERT" || r === "PARTIAL" || r === "ELEVATED_RISK") return "warn";
+        if (r === "CRITICAL" || r === "BREACH" || r === "NON-COMPLIANT" || r === "UNSAFE") return "crit";
+        return "";
+      }
+
+      function pickLabelForSidebar(modes) {
+        if (!modes) return "";
+        const fk = modes.forklift && modes.forklift.json;
+        if (fk && fk.overall_risk) return `forklift:${fk.overall_risk}`;
+        const load = modes.load && modes.load.json;
+        if (load && load.overall_risk) return `load:${load.overall_risk}`;
+        const safety = modes.safety && modes.safety.json;
+        if (safety && safety.overall_compliance) return `safety:${safety.overall_compliance}`;
+        const sec = modes.security && modes.security.json;
+        if (sec && sec.overall_security) return `security:${sec.overall_security}`;
+        return "";
+      }
+
+      function buildBadge(text, cls) {
+        const span = document.createElement("span");
+        span.className = `badge ${cls || ""}`;
+        span.textContent = text;
+        return span;
+      }
+
+      function formatBytes(n) {
+        const v = Number(n);
+        if (!Number.isFinite(v) || v < 0) return "";
+        const units = ["B", "KB", "MB", "GB"];
+        let x = v;
+        let i = 0;
+        while (x >= 1024 && i < units.length - 1) {
+          x /= 1024;
+          i += 1;
+        }
+        const s = (i === 0) ? String(Math.round(x)) : x.toFixed(x >= 10 ? 1 : 2);
+        return `${s} ${units[i]}`;
+      }
+
+      function guessRepoBase() {
+        try {
+          return new URL("../../", window.location.href);
+        } catch (_e) {
+          return null;
+        }
+      }
+      const REPO_BASE = guessRepoBase();
+
+      function repoUrl(relPath) {
+        if (!relPath) return null;
+        if (!REPO_BASE) return null;
+        try {
+          return new URL(relPath, REPO_BASE).href;
+        } catch (_e) {
+          return null;
+        }
+      }
+
+      function tryAutoloadVideo(videoEl, relPath) {
+        const url = repoUrl(relPath);
+        if (!url) return false;
+        videoEl.src = url;
+        return true;
+      }
+
+      function buildTimeline(events, videoEl) {
+        const container = document.createElement("div");
+        container.className = "timeline";
+
+        const lane = document.createElement("div");
+        lane.className = "lane";
+        container.appendChild(lane);
+
+        const segs = (events || [])
+          .map((e) => {
+            const start = mmssffToSeconds(e.start);
+            const end = mmssffToSeconds(e.end);
+            return {
+              e,
+              start: (start === null) ? null : start,
+              end: (end === null) ? null : end,
+            };
+          })
+          .filter((x) => x.start !== null && x.end !== null && x.end >= x.start);
+
+        if (segs.length === 0) {
+          const note = document.createElement("div");
+          note.className = "subtle";
+          note.textContent = "No timestamped events to render.";
+          container.appendChild(note);
+          return container;
+        }
+
+        const t0 = Math.min(...segs.map((s) => s.start));
+        const t1 = Math.max(...segs.map((s) => s.end));
+        const dur = Math.max(0.001, t1 - t0);
+
+        for (const seg of segs) {
+          const left = ((seg.start - t0) / dur) * 100;
+          const width = ((seg.end - seg.start) / dur) * 100;
+          const bar = document.createElement("div");
+          bar.className = `bar ${severityClass(seg.e.severity)}`;
+          bar.style.left = `${left}%`;
+          bar.style.width = `${Math.max(0.8, width)}%`;
+          bar.style.background = {
+            "ok": "rgba(39, 209, 127, 0.95)",
+            "warn": "rgba(244, 196, 48, 0.95)",
+            "high": "rgba(255, 140, 66, 0.95)",
+            "crit": "rgba(255, 77, 79, 0.95)",
+          }[severityClass(seg.e.severity)] || "rgba(110, 168, 254, 0.95)";
+
+          const title = `${seg.e.start}-${seg.e.end}  ${seg.e.hazard_type || seg.e.event_type || ""}  ${seg.e.severity || ""}`;
+          bar.title = title.trim();
+          bar.addEventListener("click", () => {
+            if (videoEl && videoEl.readyState >= 1) {
+              videoEl.currentTime = seg.start;
+              videoEl.play().catch(() => {});
+            }
+          });
+          lane.appendChild(bar);
+        }
+        return container;
+      }
+
+      function renderClip(clipObj) {
+        mainEl.innerHTML = "";
+        if (!clipObj) return;
+
+        const modes = clipObj.modes || {};
+        const videoInfo = clipObj.video || {};
+        const videoPath = videoInfo.path || null;
+
+        const header = document.createElement("div");
+        header.className = "panel";
+        header.innerHTML = `
+          <div class="row">
+            <div>
+              <div class="h1">${escapeHtml(clipObj.clip)}</div>
+              <div class="subtle">
+                group: ${escapeHtml(videoInfo.group || "(unknown)")} ·
+                size: ${escapeHtml(formatBytes(videoInfo.size_bytes)) || "?"} ·
+                modes: ${Object.keys(modes).sort().join(", ") || "(none)"}
+              </div>
+            </div>
+            <div class="badges" id="risk-badges"></div>
+          </div>
+        `;
+        mainEl.appendChild(header);
+
+        const riskBadgesEl = header.querySelector("#risk-badges");
+        function maybeBadge(label, value) {
+          if (!value) return;
+          riskBadgesEl.appendChild(buildBadge(`${label}:${value}`, overallRiskClass(value)));
+        }
+        if (modes.forklift && modes.forklift.json) maybeBadge("forklift", modes.forklift.json.overall_risk);
+        if (modes.load && modes.load.json) maybeBadge("load", modes.load.json.overall_risk);
+        if (modes.safety && modes.safety.json) maybeBadge("safety", modes.safety.json.overall_compliance);
+        if (modes.security && modes.security.json) maybeBadge("security", modes.security.json.overall_security);
+        if (modes.full && modes.full.json) maybeBadge("shift", modes.full.json.shift_status);
+
+        const videoPanel = document.createElement("div");
+        videoPanel.className = "panel";
+        const videoEl = document.createElement("video");
+        videoEl.controls = true;
+        videoEl.preload = "metadata";
+
+        const videoInfoRow = document.createElement("div");
+        videoInfoRow.className = "row";
+        videoInfoRow.style.marginBottom = "10px";
+        const hint = document.createElement("div");
+        hint.className = "subtle";
+        hint.textContent = videoPath ? `video: ${videoPath}` : "video: (path unavailable)";
+        videoInfoRow.appendChild(hint);
+
+        const btns = document.createElement("div");
+        btns.className = "badges";
+        if (videoPath) {
+          const autoBtn = document.createElement("button");
+          autoBtn.className = "icon-btn";
+          autoBtn.type = "button";
+          autoBtn.textContent = "Auto-load";
+          autoBtn.addEventListener("click", () => {
+            const ok = tryAutoloadVideo(videoEl, videoPath);
+            if (!ok) alert("Could not auto-load video from repo path. Use the file picker instead.");
+          });
+          btns.appendChild(autoBtn);
+        }
+        videoInfoRow.appendChild(btns);
+        const picker = document.createElement("div");
+        picker.className = "pill";
+        picker.innerHTML = `<span>Load local video for this clip:</span>`;
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "video/*";
+        input.addEventListener("change", () => {
+          const f = input.files && input.files[0];
+          if (!f) return;
+          videoEl.src = URL.createObjectURL(f);
+        });
+        picker.appendChild(input);
+
+        videoPanel.appendChild(videoInfoRow);
+        videoPanel.appendChild(picker);
+        videoPanel.appendChild(videoEl);
+        mainEl.appendChild(videoPanel);
+
+        const artifactPanel = document.createElement("div");
+        artifactPanel.className = "panel";
+        artifactPanel.innerHTML = `<div class="h1">Artifacts</div><div class="subtle">Click a path to open (best-effort for local files).</div>`;
+        const artList = document.createElement("div");
+        artList.style.marginTop = "10px";
+        artList.style.display = "flex";
+        artList.style.flexDirection = "column";
+        artList.style.gap = "8px";
+        for (const modeKey of Object.keys(modes).sort()) {
+          const m = modes[modeKey];
+          const paths = (m && m.paths) ? m.paths : {};
+          const jsonPath = paths.json || "";
+          const url = repoUrl(jsonPath);
+          const line = document.createElement("div");
+          line.className = "subtle";
+          if (url) {
+            line.innerHTML = `<span class="badge">${escapeHtml(modeKey)}</span> <a href="${escapeHtml(url)}" target="_blank" rel="noopener" style="color: var(--accent); font-family: var(--mono); text-decoration: none;">${escapeHtml(jsonPath)}</a>`;
+          } else {
+            line.innerHTML = `<span class="badge">${escapeHtml(modeKey)}</span> <span style="font-family: var(--mono); color: var(--muted);">${escapeHtml(jsonPath || "(no json path)")}</span>`;
+          }
+          artList.appendChild(line);
+        }
+        if (artList.childNodes.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "subtle";
+          empty.textContent = "No outputs found for this clip under results_dir.";
+          artList.appendChild(empty);
+        }
+        artifactPanel.appendChild(artList);
+        mainEl.appendChild(artifactPanel);
+
+        // Forklift
+        if (modes.forklift && modes.forklift.json) {
+          const fk = modes.forklift.json;
+          const panel = document.createElement("div");
+          panel.className = "panel";
+          const summary = fk.summary ? `<div class="subtle">${escapeHtml(fk.summary)}</div>` : "";
+          panel.innerHTML = `
+            <div class="row">
+              <div class="h1">Forklift hazard reasoning</div>
+              <div class="badges"></div>
+            </div>
+            ${summary}
+          `;
+          panel.querySelector(".badges").appendChild(buildBadge(`overall_risk:${fk.overall_risk || "?"}`, overallRiskClass(fk.overall_risk)));
+          const events = Array.isArray(fk.events) ? fk.events : [];
+          panel.appendChild(buildTimeline(events, videoEl));
+
+          const table = document.createElement("table");
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>start</th><th>end</th><th>hazard</th><th>sev</th><th class="col-actors">actors</th><th>what</th><th class="col-why">why</th><th class="col-action">action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+          const tbody = table.querySelector("tbody");
+          for (const e of events) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${escapeHtml(e.start || "")}</td>
+              <td>${escapeHtml(e.end || "")}</td>
+              <td>${escapeHtml(e.hazard_type || "")}</td>
+              <td><span class="badge ${severityClass(e.severity)}">${escapeHtml(e.severity || "")}</span></td>
+              <td class="col-actors">${escapeHtml((e.actors || []).join(", "))}</td>
+              <td>${escapeHtml(e.what_happened || "")}</td>
+              <td class="col-why">${escapeHtml(e.why_it_was_risky || "")}</td>
+              <td class="col-action">${escapeHtml(e.recommended_action || "")}</td>
+            `;
+            tr.addEventListener("click", () => {
+              const s = mmssffToSeconds(e.start);
+              if (s !== null && videoEl.readyState >= 1) {
+                videoEl.currentTime = s;
+                videoEl.play().catch(() => {});
+              }
+            });
+            tbody.appendChild(tr);
+          }
+          const tableWrap = document.createElement("div");
+          tableWrap.className = "table-wrap";
+          tableWrap.appendChild(table);
+          panel.appendChild(tableWrap);
+
+          const details = document.createElement("details");
+          details.innerHTML = `<summary>Raw JSON + &lt;think&gt;</summary>`;
+          const pre1 = document.createElement("pre");
+          pre1.textContent = JSON.stringify(fk, null, 2);
+          details.appendChild(pre1);
+          if (modes.forklift.think) {
+            const pre2 = document.createElement("pre");
+            pre2.textContent = modes.forklift.think;
+            details.appendChild(pre2);
+          }
+          panel.appendChild(details);
+
+          mainEl.appendChild(panel);
+        }
+
+        // Timeline
+        if (modes.timeline && modes.timeline.json) {
+          const tl = modes.timeline.json;
+          const items = Array.isArray(tl) ? tl : [];
+          const panel = document.createElement("div");
+          panel.className = "panel";
+          panel.innerHTML = `<div class="h1">Incident timeline</div>`;
+          panel.appendChild(buildTimeline(items, videoEl));
+
+          const table = document.createElement("table");
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>start</th><th>end</th><th>type</th><th>sev</th><th>caption</th><th class="col-action">action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          `;
+          const tbody = table.querySelector("tbody");
+          for (const e of items) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${escapeHtml(e.start || "")}</td>
+              <td>${escapeHtml(e.end || "")}</td>
+              <td>${escapeHtml(e.event_type || "")}</td>
+              <td><span class="badge ${severityClass(e.severity)}">${escapeHtml(e.severity || "")}</span></td>
+              <td>${escapeHtml(e.caption || "")}</td>
+              <td class="col-action">${escapeHtml(e.recommended_action || "")}</td>
+            `;
+            tr.addEventListener("click", () => {
+              const s = mmssffToSeconds(e.start);
+              if (s !== null && videoEl.readyState >= 1) {
+                videoEl.currentTime = s;
+                videoEl.play().catch(() => {});
+              }
+            });
+            tbody.appendChild(tr);
+          }
+          const tableWrap = document.createElement("div");
+          tableWrap.className = "table-wrap";
+          tableWrap.appendChild(table);
+          panel.appendChild(tableWrap);
+
+          const details = document.createElement("details");
+          details.innerHTML = `<summary>Raw JSON + &lt;think&gt;</summary>`;
+          const pre1 = document.createElement("pre");
+          pre1.textContent = JSON.stringify(items, null, 2);
+          details.appendChild(pre1);
+          if (modes.timeline.think) {
+            const pre2 = document.createElement("pre");
+            pre2.textContent = modes.timeline.think;
+            details.appendChild(pre2);
+          }
+          panel.appendChild(details);
+
+          mainEl.appendChild(panel);
+        }
+
+        // Load / Safety / Security / Full (compact cards)
+        const cards = document.createElement("div");
+        cards.className = "grid2";
+
+        function addJsonCard(title, modeKey, summaryKeys) {
+          const m = modes[modeKey];
+          if (!m || !m.json) return;
+          const panel = document.createElement("div");
+          panel.className = "panel";
+          panel.innerHTML = `<div class="row"><div class="h1">${escapeHtml(title)}</div><div class="badges"></div></div>`;
+
+          const badgeHost = panel.querySelector(".badges");
+          for (const k of (summaryKeys || [])) {
+            if (m.json && m.json[k]) {
+              badgeHost.appendChild(buildBadge(`${k}:${m.json[k]}`, overallRiskClass(m.json[k])));
+            }
+          }
+
+          const details = document.createElement("details");
+          details.innerHTML = `<summary>Details</summary>`;
+          const pre1 = document.createElement("pre");
+          pre1.textContent = JSON.stringify(m.json, null, 2);
+          details.appendChild(pre1);
+          if (m.think) {
+            const pre2 = document.createElement("pre");
+            pre2.textContent = m.think;
+            details.appendChild(pre2);
+          }
+          panel.appendChild(details);
+          cards.appendChild(panel);
+        }
+
+        addJsonCard("Load / physics", "load", ["overall_risk"]);
+        addJsonCard("PPE / safety", "safety", ["overall_compliance"]);
+        addJsonCard("Security", "security", ["overall_security"]);
+        addJsonCard("Composite report", "full", ["shift_status", "safety_score"]);
+
+        if (cards.childNodes.length > 0) {
+          mainEl.appendChild(cards);
+        }
+      }
+
+      let selectedIndex = 0;
+
+      function buildGroupOptions() {
+        const groups = new Set();
+        for (const c of clips) {
+          const g = (c.video && c.video.group) ? c.video.group : "(unknown)";
+          groups.add(g);
+        }
+        const sorted = Array.from(groups).sort((a, b) => a.localeCompare(b));
+        groupEl.innerHTML = "";
+        const optAll = document.createElement("option");
+        optAll.value = "";
+        optAll.textContent = "All groups";
+        groupEl.appendChild(optAll);
+        for (const g of sorted) {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          groupEl.appendChild(opt);
+        }
+      }
+
+      function renderSidebar(filterText) {
+        clipListEl.innerHTML = "";
+        const ft = String(filterText || "").toLowerCase().trim();
+        const groupFilter = String(groupEl.value || "");
+        const onlyOutputs = Boolean(onlyOutputsEl.checked);
+        const filtered = clips
+          .map((c, idx) => ({ c, idx }))
+          .filter((x) => {
+            if (groupFilter) {
+              const g = (x.c.video && x.c.video.group) ? x.c.video.group : "(unknown)";
+              if (g !== groupFilter) return false;
+            }
+            if (onlyOutputs) {
+              const m = x.c.modes || {};
+              if (Object.keys(m).length === 0) return false;
+            }
+            if (ft === "") return true;
+            const hay = `${x.c.clip} ${(x.c.video && x.c.video.path) ? x.c.video.path : ""}`.toLowerCase();
+            return hay.includes(ft);
+          });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "subtle";
+          empty.textContent = "No clips match your filter.";
+          clipListEl.appendChild(empty);
+          mainEl.innerHTML = "";
+          return;
+        }
+
+        // Preserve selection if still visible; otherwise select first.
+        const stillThere = filtered.some((x) => x.idx === selectedIndex);
+        if (!stillThere) selectedIndex = filtered[0].idx;
+
+        for (const x of filtered) {
+          const item = document.createElement("div");
+          item.className = "clip-item" + (x.idx === selectedIndex ? " selected" : "");
+
+          const name = document.createElement("div");
+          name.className = "clip-name";
+          name.textContent = x.c.clip;
+          item.appendChild(name);
+
+          const badges = document.createElement("div");
+          badges.className = "badges";
+          const label = pickLabelForSidebar(x.c.modes);
+          if (label) {
+            const risk = label.split(":")[1] || "";
+            badges.appendChild(buildBadge(label, overallRiskClass(risk)));
+          } else {
+            const hasAny = x.c.modes && Object.keys(x.c.modes).length > 0;
+            badges.appendChild(buildBadge(hasAny ? "outputs" : "no-outputs", hasAny ? "ok" : "warn"));
+          }
+          const g = (x.c.video && x.c.video.group) ? x.c.video.group : "(unknown)";
+          badges.appendChild(buildBadge(g, ""));
+          const keys = Object.keys(x.c.modes || {}).sort();
+          for (const k of keys.slice(0, 6)) {
+            badges.appendChild(buildBadge(k, ""));
+          }
+          item.appendChild(badges);
+
+          item.addEventListener("click", () => {
+            selectedIndex = x.idx;
+            renderSidebar(searchEl.value);
+            renderClip(clips[selectedIndex]);
+            closeSidebar();
+          });
+          clipListEl.appendChild(item);
+        }
+
+        renderClip(clips[selectedIndex]);
+      }
+
+      buildGroupOptions();
+      searchEl.addEventListener("input", () => renderSidebar(searchEl.value));
+      groupEl.addEventListener("change", () => renderSidebar(searchEl.value));
+      onlyOutputsEl.addEventListener("change", () => renderSidebar(searchEl.value));
+      renderSidebar("");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "results_dir": "outputs\\forklift_vid1_5\\per_stream",
+  "ground_truth_dir": "data\\ground_truth",
+  "modes": {
+    "forklift": {
+      "files": 5,
+      "scored": 3,
+      "metrics": {
+        "overall_risk_accuracy": 1.0,
+        "precision": 0.8333333333333334,
+        "recall": 0.8333333333333334,
+        "f1": 0.7777777777777777,
+        "severity_accuracy": 0.6666666666666666
+      }
+    },
+    "load": {
+      "files": 0,
+      "scored": 0,
+      "metrics": {}
+    },
+    "safety": {
+      "files": 0,
+      "scored": 0,
+      "metrics": {}
+    },
+    "security": {
+      "files": 0,
+      "scored": 0,
+      "metrics": {}
+    },
+    "timeline": {
+      "files": 5,
+      "scored": 3,
+      "metrics": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "severity_accuracy": 0.5
+      }
+    },
+    "full": {
+      "files": 0,
+      "scored": 0,
+      "metrics": {}
+    }
+  }
+}

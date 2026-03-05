@@ -1,0 +1,26 @@
+[
+  {
+    "start": "00:00.70",
+    "end": "00:06.60",
+    "caption": "The forklift operator nearly collides with the stacked metal pipes while maneuvering, indicating poor spatial awareness or unstable positioning of the load, creating a high-risk scenario where the pipes could shift or fall under sudden movement.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Implement a spotter system when navigating tight spaces and ensure the forklift is properly stabilized before moving."
+  },
+  {
+    "start": "00:18.30",
+    "end": "00:27.20",
+    "caption": "Pedestrians walk directly into the forklift’s operational area without maintaining a safe distance, exposing themselves to collision risks from both the moving vehicle and any falling materials, violating basic workplace safety norms.",
+    "event_type": "near_miss",
+    "severity": "high",
+    "recommended_action": "Enforce strict pedestrian exclusion zones around active machinery and require audible warnings or barriers to prevent unauthorized entry."
+  },
+  {
+    "start": "00:30.10",
+    "end": "00:38.90",
+    "caption": "The forklift exhibits signs of instability while attempting to lift or reposition the pipes, likely due to uneven weight distribution or exceeding its capacity, posing a danger of tipping or dropping the load unexpectedly.",
+    "event_type": "improper_handling",
+    "severity": "medium",
+    "recommended_action": "Conduct regular load assessments and ensure operators are trained to handle weights within the forklift’s rated capacity to avoid mechanical stress."
+  }
+]

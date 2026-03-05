@@ -1,0 +1,10 @@
+[
+  {
+    "start": "00:17.90",
+    "end": "00:30.90",
+    "caption": "A pedestrian enters the frame and walks through the aisle where a forklift was previously operating, creating a potential collision risk as the forklift may still be in motion or its path remains unsecured. This violates warehouse safety protocols by allowing a pedestrian to occupy the same space as a moving vehicle without proper clearance or communication.",
+    "event_type": "near_miss",
+    "severity": "medium",
+    "recommended_action": "The forklift operator should immediately stop and verify that the pedestrian has cleared the aisle before resuming operation. Pedestrians must be restricted from walking in active vehicle zones unless designated walkways are clearly marked and separated."
+  }
+]
