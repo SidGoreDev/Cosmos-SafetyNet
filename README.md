@@ -46,7 +46,7 @@ Defaults are defined in `src/config.py` (and can be overridden via environment v
 Analyze a single video:
 
 ```powershell
-python -m src.cli analyze --mode load --video .\data\videos\clip.mp4
+python -m src.cli analyze --mode forklift --video "data/videos/forklift safety/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4"
 ```
 
 Modes: `forklift`, `load`, `safety`, `security`, `timeline`, `full`
@@ -60,13 +60,13 @@ python -m src.cli batch --manifest .\batch\batch_manifest_forklift_vid1_5.yaml -
 Render the exact request payload (offline; no Nebius calls):
 
 ```powershell
-python -m src.cli render --mode load --video .\data\videos\clip.mp4
+python -m src.cli render --mode forklift --video "data/videos/forklift safety/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4"
 ```
 
 Parse a saved raw output into JSON + `<think>` (offline):
 
 ```powershell
-python -m src.cli parse --raw .\outputs\clip.mp4__load.raw.txt
+python -m src.cli parse --raw "outputs/forklift_vid1_5/per_stream/VID1 A Forklift Accident Near Miss - Kyle Thill (240p, h264).mp4__forklift.raw.txt"
 ```
 
 Run evaluation (offline, against the hand-labeled clips included in `data/ground_truth/`):
